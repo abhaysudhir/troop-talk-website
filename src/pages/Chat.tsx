@@ -5,7 +5,7 @@ import { Send } from "lucide-react";
 import TypingIndicator from "@/components/TypingIndicator";
 import { marked } from "marked"; // Import marked for Markdown conversion
 import DOMPurify from "dompurify";
-import { UserButton, useUser, useClerk } from "@clerk/clerk-react";
+import { UserButton, useUser, useClerk } from "@clerk/react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
 
@@ -24,8 +24,7 @@ interface Message {
 // Production uses the same Clerk issuer as the deployed API. Do not forward
 // a member's token to the retired DigitalOcean address.
 const chatOrigin = import.meta.env.VITE_CHAT_API_URL ||
-    (import.meta.env.DEV ? import.meta.env.VITE_DO_BACKEND_URL : undefined) ||
-    "https://troop-talk-backend.vercel.app";
+    (import.meta.env.DEV ? "http://127.0.0.1:8000" : "https://troop-talk-backend.vercel.app");
 
 const TROOP_ID = "org_2rj04NYnOGUtlfms1uiOXFAHQDp";
 const membershipError = "An approved Troop 125 membership is required. Sign in with the account on your invitation.";
@@ -155,10 +154,6 @@ const Chat = () => {
         <>
             <Helmet>
                 <title>Chat | Troop Talk</title>
-                <meta
-                    name="viewport"
-                    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0"
-                />
                 <style>{`
                     .markdown-content pre code {
                         white-space: pre;
@@ -220,8 +215,8 @@ const Chat = () => {
                 {/* Header */}
                 <header className="bg-white border-b border-gray-200 p-3 sm:p-4 flex-none shadow-sm">
                     <div className="max-w-4xl mx-auto flex items-center justify-between">
-                        <div 
-                            className="flex items-center space-x-2 sm:space-x-4 cursor-pointer hover:opacity-80 transition-opacity"
+                        <button type="button" aria-label="Troop Talk home"
+                            className="flex items-center text-left space-x-2 sm:space-x-4 cursor-pointer hover:opacity-80 transition-opacity"
                             onClick={() => navigate('/')}
                         >
                             <img
@@ -237,7 +232,7 @@ const Chat = () => {
                                     AI Scouting Assistant
                                 </p>
                             </div>
-                        </div>
+                        </button>
                         <UserButton />
                     </div>
                 </header>
@@ -257,7 +252,7 @@ const Chat = () => {
                             <h2 className="text-xl sm:text-2xl font-bold mb-2">Hi, {user?.firstName || 'Scout'}</h2>
                             <p className="text-lg sm:text-xl mb-4 sm:mb-8">Can I help you with anything?</p>
                             <p className="text-gray-500 text-xs sm:text-sm max-w-xs">
-                                Ready to assist you with anything you need. From answering questions about scouting to providing recommendations. Let's get started!
+                                Ask about a skill, a rank requirement or an archived troop notice.
                             </p>
                         </div>
                     )}
@@ -285,7 +280,7 @@ const Chat = () => {
                                     </div>
                                 )}
                                 <div
-                                    className={`p-3 sm:p-4 rounded-2xl max-w-[85%] sm:max-w-[80%] ${
+                                    className={`min-w-0 break-words overflow-x-auto p-3 sm:p-4 rounded-2xl max-w-[85%] sm:max-w-[80%] ${
                                         message.sender === "user"
                                             ? "bg-[#ec8e13] text-white rounded-tr-none"
                                             : "bg-white border border-gray-200 shadow-sm rounded-tl-none"
@@ -293,7 +288,7 @@ const Chat = () => {
                                 >
                                     {message.sender === "ai" ? (
                                         <div
-                                            className="text-xs sm:text-sm markdown-content"
+                                            className="text-xs sm:text-sm markdown-content overflow-x-auto"
                                             dangerouslySetInnerHTML={{
                                                 __html: DOMPurify.sanitize(String(
                                                     marked.parse(
@@ -359,7 +354,7 @@ const Chat = () => {
                                                     .replace(
                                                         /<\/p>/g,
                                                         `</p>`
-                                                    ), { USE_PROFILES: { html: true }, FORBID_TAGS: ["img", "form", "style", "input", "video", "audio"] })
+                                                    ), { ALLOWED_TAGS: ["p", "br", "strong", "b", "em", "i", "del", "ul", "ol", "li", "table", "thead", "tbody", "tr", "th", "td", "code", "pre", "blockquote", "h1", "h2", "h3", "h4", "a", "hr"], ALLOWED_ATTR: ["class", "href", "title"] })
                                             }}
                                         />
                                     ) : (
@@ -405,6 +400,7 @@ const Chat = () => {
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 onKeyDown={handleKeyDown}
+                                aria-label="Ask a scouting question"
                                 placeholder="Ask me anything..."
                                 maxLength={2000}
                                 className="flex-1 border-none bg-transparent text-gray-800 placeholder-gray-500 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm sm:text-base resize-none min-h-[40px] max-h-[120px] py-2"
@@ -424,7 +420,7 @@ const Chat = () => {
                             </Button>
                         </form>
                         <div className="text-center mt-2 text-xs text-gray-500">
-                            Troop Talk may contain errors. We recommend checking important information.
+                            Sources include 2025 records. Check your latest troop notice for meeting dates and schedule changes.
                         </div>
                     </div>
                 </footer>

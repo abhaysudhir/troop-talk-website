@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "@clerk/clerk-react";
+import { useAuth } from "@clerk/react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { CopyIcon, CheckIcon } from "lucide-react";

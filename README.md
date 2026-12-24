@@ -22,7 +22,7 @@ Troop Talk is an AI-powered assistant specializing in scouting information, desi
 
 ## Overview
 
-Troop Talk provides a custom AI chatbot for scouting troops, offering fast, accurate responses to scouting-related queries. It integrates with troop emails and BSA resources to provide tailored information for each troop.
+Approved Troop 125 members can ask questions about archived notices, saved Scouting resources and rank requirements. The chat uses a Pinecone index with records through 2025. Confirm current events with troop leadership. There is no automatic import of new emails.
 
 ## Tech Stack
 
@@ -71,24 +71,24 @@ The `src/components/ui/` directory contains a comprehensive set of UI components
 
 ### Other Components
 
-- **TokenDebug.tsx**: Component for debugging JWT tokens
+- The token debugging component has no route. Keep session tokens out of the page and logs.
 - **TypingIndicator.tsx**: Animation showing when AI is typing
 
 ## Pages
 
-- **Landing.tsx**: Homepage with product information, features, and waitlist signup
+- **Landing.tsx**: Homepage and member sign-in link
 - **Chat.tsx**: Main chat interface for interacting with the AI assistant
 - **Login.tsx**: User login page
 - **Signup.tsx**: User registration page (currently redirects to sign-in)
 - **AdminDashboard.tsx**: Admin interface for managing the application
-- **PendingApproval.tsx**: Page for users waiting for account approval
+- **PendingApproval.tsx**: Legacy page outside the active routes
 
 ## Setup & Installation
 
 1. Clone the repository
 2. Install dependencies:
    ```
-   npm install
+   npm ci
    ```
 3. Configure environment variables (see [Environment Variables](#environment-variables))
 4. Start the development server:
@@ -105,11 +105,18 @@ The `src/components/ui/` directory contains a comprehensive set of UI components
 
 ## Environment Variables
 
-Create a `.env.local` file with the following variables:
+Create `.env.local` with the Troop Talk development publishable key. A local API defaults to `http://127.0.0.1:8000`. Set `VITE_CHAT_API_URL` only for a trusted alternative. Browser environment variables are public.
 
-```
-VITE_DO_BACKEND_URL=<backend-url>
-VITE_CLERK_PUBLISHABLE_KEY=<clerk-publishable-key>
+```text
+VITE_CLERK_PUBLISHABLE_KEY=<Clerk development publishable key>
 ```
 
-Additional environment variables may be required based on specific deployment needs.
+## Production
+
+DigitalOcean App Platform builds the main branch and publishes `dist` on https://trooptalk.ai. Use the production Clerk publishable key on that domain. Direct requests to app routes must fall back to `index.html`. The www hostname redirects to the main domain. The default production API is https://troop-talk-backend.vercel.app. The former DigitalOcean API is archived.
+
+The login form supports the existing invite-only Clerk instance. A user must have an approved Troop 125 role to query the API. The client activates that organization before requesting a session token. The API verifies the token, issuer, origin and membership independently. The administrator page requires the administrator role.
+
+Run `npm ci`, `npm run lint`, `npm run build` and `npm audit`. The build checks all TypeScript files before bundling. Test sign-in, one streamed answer, the administrator restriction and sign-out on the live domain. Never put secret keys or user tokens into the build environment for the frontend.
+
+The published privacy policy is linked from sign-in. The January 2025 Terms file was missing sections 1 through 22. The original is kept in `docs` for reference only. The public Terms route provides the contact for a copy until the complete published document is available.

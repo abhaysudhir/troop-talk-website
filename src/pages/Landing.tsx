@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "@clerk/clerk-react";
+import { useAuth } from "@clerk/react";
 import {
     ArrowUpRight,
     ArrowRight,
@@ -23,7 +23,7 @@ const Landing = () => {
     return (
         <>
             <Helmet>
-                <title>Troop Talk — Your troop's knowledge, in one conversation</title>
+                <title>Troop Talk | Search the Troop 125 archive</title>
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link
@@ -141,7 +141,7 @@ const Landing = () => {
                                         <span className="w-1.5 h-1.5 rounded-full bg-[#b45309] tt-pulse-dot" />
                                     </span>
                                     <span className="font-mono-tt text-[11px] tracking-[0.18em] uppercase text-stone-600">
-                                        Scouting companion · v1.0
+                                        Troop 125
                                     </span>
                                 </div>
 
@@ -177,10 +177,9 @@ const Landing = () => {
                                     className="tt-reveal mt-7 max-w-[58ch] text-[17px] md:text-[18px] leading-relaxed text-stone-600"
                                     style={{ animationDelay: "200ms" }}
                                 >
-                                    Troop Talk answers questions about events, requirements, and
-                                    communications by drawing on your troop's emails, the official
-                                    BSA site, and the documents you choose to share. No hunting
-                                    through threads. No stale policy PDFs.
+                                    Ask about a Scout skill or look up an old Troop 125 notice.
+                                    The archive includes records through 2025. Check your latest
+                                    troop email for meeting times and changes.
                                 </p>
 
                                 <div
@@ -228,10 +227,10 @@ const Landing = () => {
                                         ))}
                                     </div>
                                     <p className="text-[13px] text-stone-600 leading-snug">
-                                        Built alongside scoutmasters and senior patrol leaders
+                                        For Troop 125 scouts and families.
                                         <br className="hidden sm:block" />
                                         <span className="text-stone-400">
-                                            rolling out to troops across the southeast.
+                                            Sign in with the email on your invitation.
                                         </span>
                                     </p>
                                 </div>
@@ -263,12 +262,12 @@ const Landing = () => {
                                                 <span className="w-2.5 h-2.5 rounded-full bg-stone-200" />
                                             </div>
                                             <div className="font-mono-tt text-[10px] tracking-[0.18em] uppercase text-stone-400">
-                                                troop-talk.app
+                                                trooptalk.ai
                                             </div>
                                             <div className="flex items-center gap-1.5">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-[#b45309] tt-pulse-dot" />
                                                 <span className="font-mono-tt text-[10px] tracking-[0.15em] uppercase text-stone-500">
-                                                    live
+                                                    demo
                                                 </span>
                                             </div>
                                         </div>
@@ -294,10 +293,10 @@ const Landing = () => {
                                         </span>
                                         <div className="text-left">
                                             <p className="font-mono-tt text-[10px] tracking-[0.14em] uppercase text-stone-500 leading-none">
-                                                response time
+                                                Access
                                             </p>
                                             <p className="text-[13px] text-stone-900 font-medium mt-1 leading-none">
-                                                1.8s · grounded
+                                                By invitation
                                             </p>
                                         </div>
                                     </div>
@@ -314,10 +313,10 @@ const Landing = () => {
                             {Array.from({ length: 2 }).map((_, block) => (
                                 <div key={block} className="flex items-center gap-10 shrink-0">
                                     {[
-                                        "Trained on your troop emails",
-                                        "Cites the source",
-                                        "Knows the BSA handbook",
-                                        "Answers in tables, lists, checklists",
+                                        "Search past troop notices",
+                                        "Ask for the source",
+                                        "Explore Scouting resources",
+                                        "Build a checklist",
                                         "Built for scoutmasters & SPLs",
                                         "Private by default",
                                     ].map((t, i) => (
@@ -345,9 +344,8 @@ const Landing = () => {
                                 </h2>
                             </div>
                             <p className="max-w-[42ch] text-stone-600 text-[15px] leading-relaxed">
-                                Not a generic chatbot. A companion that reads your troop's context
-                                and responds with the shape scouts and parents need — dates,
-                                checklists, requirements, answers.
+                                Ask for a packing checklist, a short explanation of a rank
+                                requirement or a summary of an earlier trip.
                             </p>
                         </div>
 
@@ -357,15 +355,14 @@ const Landing = () => {
                             <article className="md:col-span-4 md:row-span-2 group relative overflow-hidden rounded-[2rem] bg-white border border-stone-200 p-8 md:p-10 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[2px] hover:border-stone-300 hover:shadow-[0_30px_60px_-30px_rgba(28,25,23,0.18)]">
                                 <div className="flex items-center gap-2 font-mono-tt text-[11px] tracking-[0.18em] uppercase text-stone-500">
                                     <Users className="w-3.5 h-3.5" strokeWidth={2} />
-                                    <span>Trained per troop</span>
+                                    <span>Troop 125 archive</span>
                                 </div>
                                 <h3 className="mt-5 text-[28px] md:text-[34px] font-medium tracking-[-0.02em] leading-[1.08] text-stone-900 max-w-[22ch]">
-                                    Every troop gets a chat that knows <em className="not-italic text-[#b45309]">their</em> calendar, their rules, their voice.
+                                    What did our patrol pack for the last hike?
                                 </h3>
                                 <p className="mt-4 max-w-[46ch] text-stone-600 leading-relaxed">
-                                    The assistant reads what you connect — troop correspondence,
-                                    uploaded handbooks, calendar exports — and answers inside that
-                                    context. Another troop's upload never changes yours.
+                                    Troop Talk can look through past notices for gear lists.
+                                    Ask for the date of the notice so you can check the details.
                                 </p>
 
                                 {/* mock chat */}
@@ -375,8 +372,7 @@ const Landing = () => {
                                             A
                                         </span>
                                         <div className="text-[14px] text-stone-800 leading-relaxed">
-                                            When is the Philmont shakedown hike, and what gear
-                                            does Scoutmaster Reyes want us to test first?
+                                            What gear did the patrols test on the shakedown hike?
                                         </div>
                                     </div>
                                     <div className="mt-4 flex items-start gap-3">
@@ -385,8 +381,7 @@ const Landing = () => {
                                         </span>
                                         <div className="flex-1 text-[14px] text-stone-800 leading-relaxed">
                                             <p>
-                                                Saturday, May 17, meeting at Cochran Shoals at 7:30am.
-                                                From the 4/21 email, Mr. Reyes asked patrols to test:
+                                                The April 21 packing list mentioned these items.
                                             </p>
                                             <ul className="mt-2 space-y-1 text-stone-700">
                                                 <li className="flex gap-2">
@@ -395,7 +390,7 @@ const Landing = () => {
                                                 </li>
                                                 <li className="flex gap-2">
                                                     <span className="text-stone-400">02</span>
-                                                    Full pack weight — 28 lb minimum.
+                                                    A fully loaded pack.
                                                 </li>
                                                 <li className="flex gap-2">
                                                     <span className="text-stone-400">03</span>
@@ -403,7 +398,7 @@ const Landing = () => {
                                                 </li>
                                             </ul>
                                             <p className="mt-3 text-[12px] text-stone-500 font-mono-tt tracking-wide">
-                                                sourced · troop email 4/21 · shakedown-checklist.pdf
+                                                Example answer for a past trip
                                             </p>
                                         </div>
                                     </div>
@@ -414,10 +409,10 @@ const Landing = () => {
                             <article className="md:col-span-2 group relative overflow-hidden rounded-[2rem] bg-white border border-stone-200 p-7 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-[2px] hover:border-stone-300 hover:shadow-[0_24px_50px_-28px_rgba(28,25,23,0.18)]">
                                 <div className="flex items-center gap-2 font-mono-tt text-[11px] tracking-[0.18em] uppercase text-stone-500">
                                     <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
-                                    <span>Fast by design</span>
+                                    <span>Search</span>
                                 </div>
                                 <h3 className="mt-5 text-[22px] font-medium tracking-[-0.01em] leading-tight text-stone-900">
-                                    Answers return in under two seconds, most days.
+                                    One question searches the troop archive and Scouting references.
                                 </h3>
 
                                 <div className="mt-8 flex items-end gap-2.5">
@@ -435,10 +430,10 @@ const Landing = () => {
                                 </div>
                                 <div className="mt-4 flex items-baseline gap-1.5">
                                     <span className="font-mono-tt text-[32px] font-medium text-stone-900 leading-none">
-                                        1.74
+                                        3
                                     </span>
                                     <span className="font-mono-tt text-[12px] text-stone-500">
-                                        s · median
+                                        collections
                                     </span>
                                 </div>
                             </article>
@@ -450,7 +445,7 @@ const Landing = () => {
                                     <span>Shape of the answer</span>
                                 </div>
                                 <h3 className="mt-5 text-[22px] font-medium tracking-[-0.01em] leading-tight text-stone-900">
-                                    Tables, checklists, or plain prose — whichever fits the question.
+                                    Ask for a checklist you can take to a meeting.
                                 </h3>
 
                                 <div className="mt-7 rounded-xl border border-stone-200 overflow-hidden font-mono-tt text-[11.5px]">
@@ -498,12 +493,11 @@ const Landing = () => {
                                     02 / Sources
                                 </p>
                                 <h2 className="mt-3 text-[34px] md:text-[48px] font-medium tracking-[-0.03em] leading-[1.02] text-stone-900">
-                                    Three places it learns from. That's it.
+                                    What Troop Talk searches.
                                 </h2>
                                 <p className="mt-5 max-w-[40ch] text-stone-600 leading-relaxed">
-                                    No web-scraping behind your back. You tell Troop Talk what to
-                                    read, and it reads exactly that. Every answer cites which
-                                    source it came from.
+                                    The chat searches saved material. For current requirements,
+                                    check the official Scouting site or ask your troop leader.
                                 </p>
                             </div>
 
@@ -512,23 +506,23 @@ const Landing = () => {
                                     {
                                         n: "01",
                                         icon: Mail,
-                                        title: "Your troop inbox",
-                                        desc: "Connect the shared address or forward threads. The assistant quietly keeps up with every event email, calendar update, and gentle reminder you send.",
-                                        accent: "Private to your troop",
+                                        title: "Troop 125 notices",
+                                        desc: "Search previously saved messages about outings and meetings. New emails do not appear automatically.",
+                                        accent: "Members only",
                                     },
                                     {
                                         n: "02",
                                         icon: Globe,
                                         title: "The BSA reference set",
-                                        desc: "Official rank requirements, advancement guidance, and safety rules — indexed from scouting.org so nobody has to scroll a PDF on a phone screen.",
-                                        accent: "Always current",
+                                        desc: "Look up Scouting terms and read explanations based on saved pages from scouting.org.",
+                                        accent: "Archive",
                                     },
                                     {
                                         n: "03",
                                         icon: FileText,
-                                        title: "What you upload",
-                                        desc: "Roster spreadsheets, trip permission packets, campout gear lists. Drop them in once and the chat understands them for every scout.",
-                                        accent: "Your control",
+                                        title: "Ranks and merit badges",
+                                        desc: "Review a requirement before you meet with a leader or merit badge counselor.",
+                                        accent: "Reference",
                                     },
                                 ].map(({ n, icon: Icon, title, desc, accent }, i, arr) => (
                                     <li
@@ -588,19 +582,19 @@ const Landing = () => {
                             {[
                                 {
                                     kicker: "Communication",
-                                    title: "Scouts and parents find what they need on their own.",
+                                    title: "Find a detail from a past trip.",
                                     body:
-                                        "Instead of another 'what time is the meeting?' text at 9pm, the chat just answers. Families get unblocked without pulling a volunteer out of dinner.",
-                                    stat: "↓ 68%",
-                                    statLabel: "scheduling messages",
+                                        "If you're planning another hike, ask which gear the patrol used last time and compare it with the new trip notice.",
+                                    stat: "1",
+                                    statLabel: "place to search",
                                 },
                                 {
                                     kicker: "Accuracy",
-                                    title: "Last-minute changes reach everyone.",
+                                    title: "Check the date on an answer.",
                                     body:
-                                        "When a campout moves to Saturday or a required form gets updated, Troop Talk pulls from the most recent thread — not the one buried three weeks back.",
-                                    stat: "0",
-                                    statLabel: "stale policy quotes",
+                                        "Older notices can help you plan. Confirm the next meeting or a last-minute schedule change with your troop leader.",
+                                    stat: "2025",
+                                    statLabel: "latest archived year",
                                 },
                             ].map((b, i) => (
                                 <div
@@ -611,7 +605,7 @@ const Landing = () => {
                                 >
                                     <div className="md:col-span-3">
                                         <p className="font-mono-tt text-[11px] tracking-[0.22em] uppercase text-stone-500">
-                                            {String(i + 1).padStart(2, "0")} · {b.kicker}
+                                            {String(i + 1).padStart(2, "0")} / {b.kicker}
                                         </p>
                                     </div>
                                     <div className="md:col-span-6">
@@ -670,11 +664,11 @@ const Landing = () => {
                                         Ready when you are
                                     </p>
                                     <h2 className="mt-4 text-[36px] md:text-[56px] font-medium tracking-[-0.028em] leading-[1.02] max-w-[20ch]">
-                                        Give your troop somewhere to ask anything.
+                                        What would you like to ask?
                                     </h2>
                                     <p className="mt-5 max-w-[50ch] text-stone-300 leading-relaxed">
-                                        Sign in, connect your troop's materials, and start having
-                                        real conversations about your program the same night.
+                                        Members can sign in with the email address on their
+                                        Troop 125 invitation.
                                     </p>
                                 </div>
                                 <div className="md:col-span-4 flex md:justify-end">
@@ -708,7 +702,7 @@ const Landing = () => {
                                         Troop Talk
                                     </p>
                                     <p className="font-mono-tt text-[10.5px] tracking-[0.16em] uppercase text-stone-500 leading-tight mt-0.5">
-                                        Scouting companion · v1.0
+                                        Troop 125
                                     </p>
                                 </div>
                             </div>

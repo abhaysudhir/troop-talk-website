@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Helmet } from "react-helmet-async";
-import { UserButton, useUser } from "@clerk/clerk-react";
+import { UserButton, useUser } from "@clerk/react";
 
 const PendingApprovalPage = () => {
     const { user } = useUser();
@@ -18,7 +18,7 @@ const PendingApprovalPage = () => {
                             alt="Troop Talk Logo"
                             className="h-10 w-auto"
                         />
-                        <UserButton afterSignOutUrl="/sign-in" />
+                        <UserButton />
                     </div>
                 </header>
 

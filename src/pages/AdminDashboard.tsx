@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useOrganization } from "@clerk/clerk-react";
+import { useOrganization } from "@clerk/react";
 import "./AdminDashboard.css";
 
 type Member = {

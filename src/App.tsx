@@ -1,68 +1,44 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react'
-import Login from './pages/Login';
-import Chat from './pages/Chat';
-import AdminDashboard from './pages/AdminDashboard';
-import Landing from './pages/Landing';
-import { HelmetProvider } from 'react-helmet-async';
+import { useAuth } from "@clerk/react";
+import Login from "./pages/Login";
+import Terms from "./pages/Terms";
+import Chat from "./pages/Chat";
+import AdminDashboard from "./pages/AdminDashboard";
+import Landing from "./pages/Landing";
+import { HelmetProvider } from "react-helmet-async";
+
+function AppRoutes() {
+    const { isLoaded, isSignedIn, sessionId } = useAuth();
+    const checking = <p role="status" className="p-6">Checking your account…</p>;
+    const signIn = <Navigate to="/sign-in" replace />;
+
+    return (
+        <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/terms-and-conditions" element={<Terms />} />
+            <Route path="/terms-and-conditions.html" element={<Terms />} />
+            <Route path="/sign-in/*" element={
+                !isLoaded ? checking : isSignedIn ? <Navigate to="/chat" replace /> : <Login />
+            } />
+            {/* Membership is by invitation. Keep the old registration URLs safe. */}
+            <Route path="/sign-up/*" element={signIn} />
+            <Route path="/pending-approval" element={<Navigate to="/" replace />} />
+            <Route path="/admin" element={
+                !isLoaded ? checking : isSignedIn ? <AdminDashboard /> : signIn
+            } />
+            <Route path="/chat" element={
+                !isLoaded ? checking : isSignedIn ? <Chat key={sessionId} /> : signIn
+            } />
+            <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+    );
+}
 
 export default function App() {
     return (
         <HelmetProvider>
             <BrowserRouter>
-                <Routes>
-                    {/* Root route - Landing page */}
-                    <Route path="/" element={<Landing />} />
-                    
-                    {/* Auth routes */}
-                    <Route 
-                        path="/sign-in/*" 
-                        element={
-                            <>
-                                <SignedIn>
-                                    <Navigate to="/chat" replace />
-                                </SignedIn>
-                                <SignedOut>
-                                    <Login />
-                                </SignedOut>
-                            </>
-                        } 
-                    />
-                    <Route path="/sign-up/*" element={<Navigate to="/sign-in" replace />} /> {/* element={<Signup />}} */}
-                    <Route path="/pending-approval" element={<Navigate to="/" replace />} /> {/* element={<PendingApproval /> */}
-
-                    {/* Protected routes */}
-                    <Route
-                        path="/admin"
-                        element={
-                            <>
-                                <SignedIn>
-                                    <AdminDashboard />
-                                </SignedIn>
-                                <SignedOut>
-                                    <RedirectToSignIn />
-                                </SignedOut>
-                            </>
-                        }
-                    />
-
-                    <Route
-                        path="/chat"
-                        element={
-                            <>
-                                <SignedIn>
-                                    <Chat />
-                                </SignedIn>
-                                <SignedOut>
-                                    <RedirectToSignIn />
-                                </SignedOut>
-                            </>
-                        }
-                    />
-
-                    {/* Catch all route - redirect to landing page */}
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
+                <AppRoutes />
             </BrowserRouter>
         </HelmetProvider>
     );

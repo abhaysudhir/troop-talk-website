@@ -1,45 +1,31 @@
-import { SignIn, useSignIn } from "@clerk/clerk-react";
+import { privacyUrl } from "./Terms";
+import { SignIn } from "@clerk/react";
 import { Helmet } from "react-helmet-async";
-import { useEffect, useState } from "react";
 
-const Login = () => {
-    const [errorMessage, setErrorMessage] = useState("");
-    const { signIn } = useSignIn();
-
-    // Watch for sign-in attempts
-    useEffect(() => {
-        if (signIn?.status === "complete") {
-            setErrorMessage("");
-        }
-        if (signIn?.status === "needs_identifier") {
-            setErrorMessage("No account associated with this email or provider.");
-        }
-    }, [signIn?.status]);
-
+export default function Login() {
     return (
         <>
             <Helmet>
-                <title>Login | Troop Talk</title>
+                <title>Sign in | Troop Talk</title>
             </Helmet>
-            <div className="min-h-screen flex items-center justify-center">
+            <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-4">
+                <p className="text-center text-sm text-stone-600">
+                    Use the email address on your Troop 125 invitation.
+                </p>
                 <SignIn
-                    afterSignInUrl="/chat"
+                    path="/sign-in"
+                    routing="path"
+                    forceRedirectUrl="/chat"
                     appearance={{
-                        layout: {
+                        options: {
                             socialButtonsPlacement: "top",
-                            socialButtonsVariant: "blockButton",
-                            termsPageUrl:
-                                "https://trooptalk.ai/terms-and-conditions.html",
+                            termsPageUrl: new URL("/terms-and-conditions", window.location.origin).href,
+                            privacyPageUrl: privacyUrl,
                         },
                     }}
                 />
-                {errorMessage && (
-                    <p className="text-sm text-red-500 mt-2">{errorMessage}</p>
-                )}
-            </div>
+                <a className="text-sm underline text-stone-700" href="/">Back to Troop Talk</a>
+            </main>
         </>
     );
-};
-
-export default Login;
-
+}

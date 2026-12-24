@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SignUp } from "@clerk/clerk-react";
+import { SignUp } from "@clerk/react";
 import { Card } from "@/components/ui/card";
 import { Helmet } from "react-helmet-async";
 
@@ -52,15 +52,14 @@ const SignUpPage = () => {
                             path="/sign-up"
                             routing="path"
                             signInUrl="/sign-in"
-                            afterSignUpUrl="/pending-approval"
+                            forceRedirectUrl="/pending-approval"
                             unsafeMetadata={{
                                 requestedTroopId: selectedTroop,
                                 requestStatus: "pending"
                             }}
                             appearance={{
-                                layout: {
-                                    socialButtonsPlacement: "top",
-                                    socialButtonsVariant: "blockButton"
+                                options: {
+                                    socialButtonsPlacement: "top"
                                 }
                             }}
                         />
