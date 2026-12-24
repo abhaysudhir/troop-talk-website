@@ -1,14 +1,13 @@
 import { useState, useEffect, useRef, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
 import { Send } from "lucide-react";
 import TypingIndicator from "@/components/TypingIndicator";
 import { marked } from "marked"; // Import marked for Markdown conversion
-import { UserButton, useUser, useOrganization } from "@clerk/clerk-react";
+import DOMPurify from "dompurify";
+import { UserButton, useUser, useClerk } from "@clerk/clerk-react";
 import { Helmet } from "react-helmet-async";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // Configure marked for better markdown rendering
 marked.setOptions({
@@ -22,21 +21,25 @@ interface Message {
     sender: "user" | "ai";
 }
 
-interface CacheInfo {
-    cacheId: string;
-    createdAt: number;
-    expiresAt: number;
-    messages: Message[];
-}
+// Production uses the same Clerk issuer as the deployed API. Do not forward
+// a member's token to the retired DigitalOcean address.
+const chatOrigin = import.meta.env.VITE_CHAT_API_URL ||
+    (import.meta.env.DEV ? import.meta.env.VITE_DO_BACKEND_URL : undefined) ||
+    "https://troop-talk-backend.vercel.app";
+
+const TROOP_ID = "org_2rj04NYnOGUtlfms1uiOXFAHQDp";
+const membershipError = "An approved Troop 125 membership is required. Sign in with the account on your invitation.";
 
 const Chat = () => {
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState("");
     const [isAiTyping, setIsAiTyping] = useState(false);
-    const [contextCache, setContextCache] = useState<CacheInfo | null>(null);
+    const [busy, setBusy] = useState(false);
+    const request = useRef<AbortController | null>(null);
+    useEffect(() => () => request.current?.abort(), []);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const { user } = useUser();
-    const { organization } = useOrganization();
+    const clerk = useClerk();
     const navigate = useNavigate();
 
     const scrollToBottom = () => {
@@ -62,167 +65,80 @@ const Chat = () => {
 
     const handleSend = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!input.trim()) return;
+        const question = input.trim();
+        if (!question || request.current) return;
 
-        const userMessage: Message = {
-            id: Date.now(),
-            content: input,
-            sender: "user",
-        };
-
-        setMessages((prev) => [...prev, userMessage]);
+        const controller = new AbortController();
+        request.current = controller;
+        const timer = window.setTimeout(() => controller.abort(), 65000);
+        const id = Date.now();
+        const replyId = id + 1;
+        setMessages(prev => [...prev, { id, content: question, sender: "user" }]);
         setInput("");
+        setBusy(true);
         setIsAiTyping(true);
 
-        // Create a placeholder message for the streaming response
-        const aiMessageId = Date.now() + 1;
-        const aiMessage: Message = {
-            id: aiMessageId,
-            content: "",
-            sender: "ai",
+        const reply = (content: string) => {
+            const message: Message = { id: replyId, content, sender: "ai" };
+            setIsAiTyping(false);
+            setMessages(prev => prev.some(item => item.id === replyId)
+                ? prev.map(item => item.id === replyId ? message : item)
+                : [...prev, message]);
         };
-        
-        // Only add the AI message once we start getting content
-        // This prevents empty bubbles from showing up
-        let hasAddedAiMessage = false;
 
         try {
-            const orgSlug = organization?.slug;
-            const response = await fetch(
-                `${import.meta.env.VITE_DO_BACKEND_URL}/ask`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ question: input, organizationSlug: orgSlug }),
-                }
+            const membership = user?.organizationMemberships?.find(
+                m => m.organization.id === TROOP_ID
             );
-
-            if (!response.ok) {
-                throw new Error("Failed to fetch AI response");
+            if (!membership) {
+                reply(membershipError);
+                return;
             }
-
-            // Process the streaming response
-            const reader = response.body?.getReader();
-            if (!reader) {
-                throw new Error("Response body is not readable");
+            if (clerk.organization?.id !== membership.organization.id) {
+                await clerk.setActive({ organization: membership.organization.id });
             }
-
-            // Keep typing indicator until we receive content
-            // setIsAiTyping(false);
-
-            let streamedContent = "";
+            const token = await clerk.session?.getToken({ skipCache: true });
+            if (!token) {
+                reply("Your session has expired. Please sign in again.");
+                return;
+            }
+            const response = await fetch(new URL("/ask", chatOrigin), {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ question }),
+                signal: controller.signal,
+            });
+            if (response.status === 401 || response.status === 403) {
+                reply(response.status === 403 ? membershipError : "Your session has expired. Please sign in again.");
+                return;
+            }
+            if (!response.ok || !response.body) throw new Error("Chat unavailable");
+            const reader = response.body.getReader();
             const decoder = new TextDecoder();
-            
-            // Use this to batch updates for better performance
-            let lastUpdateTime = Date.now();
-            const UPDATE_INTERVAL = 50; // Update at most every 50ms
-            
-            // Add timeout handling
-            let lastReceivedTime = Date.now();
-            const MAX_WAIT_TIME = 5000; // 5 seconds max wait time between chunks
-            let isStreamingPaused = false;
-            
-            // Start a timer to check for stalled streaming
-            const timeoutChecker = setInterval(() => {
-                const now = Date.now();
-                // If no data received for MAX_WAIT_TIME, show typing indicator
-                if (now - lastReceivedTime > MAX_WAIT_TIME && !isStreamingPaused) {
-                    isStreamingPaused = true;
-                    setIsAiTyping(true);
+            let content = "";
+            let lastRender = 0;
+            while (true) {
+                const { done, value } = await reader.read();
+                // Keep whitespace-only chunks and flush split Unicode at EOF.
+                content += decoder.decode(value, { stream: !done });
+                if (content.trim() && (done || Date.now() - lastRender >= 50)) {
+                    reply(content);
+                    lastRender = Date.now();
                 }
-            }, 1000); // Check every second
-            
-            const streamReader = async () => {
-                while (true) {
-                    const { done, value } = await reader.read();
-                    
-                    if (done) {
-                        // Final update to ensure we have the complete message
-                        if (streamedContent.trim()) {
-                            setMessages((prev) => 
-                                prev.map((msg) => 
-                                    msg.id === aiMessageId 
-                                        ? { ...msg, content: streamedContent } 
-                                        : msg
-                                )
-                            );
-                        }
-                        break;
-                    }
-                    
-                    // Reset last received time since we got data
-                    lastReceivedTime = Date.now();
-                    
-                    // Decode the chunk and append to streamed content
-                    const chunk = decoder.decode(value, { stream: true });
-                    
-                    if (chunk.trim()) {
-                        // If this is the first meaningful content, add the AI message and hide typing indicator
-                        if (!hasAddedAiMessage) {
-                            hasAddedAiMessage = true;
-                            setMessages((prev) => [...prev, aiMessage]);
-                            setIsAiTyping(false);
-                        }
-                        
-                        // If we were showing the typing indicator, hide it now that we're receiving data again
-                        if (isStreamingPaused) {
-                            isStreamingPaused = false;
-                            setIsAiTyping(false);
-                        }
-                        
-                        streamedContent += chunk;
-                        
-                        // Only update the UI periodically to avoid too many re-renders
-                        const now = Date.now();
-                        if (now - lastUpdateTime > UPDATE_INTERVAL) {
-                            setMessages((prev) => 
-                                prev.map((msg) => 
-                                    msg.id === aiMessageId 
-                                        ? { ...msg, content: streamedContent } 
-                                        : msg
-                                )
-                            );
-                            lastUpdateTime = now;
-                        }
-                    }
-                }
-            };
-            
-            try {
-                await streamReader();
-            } finally {
-                clearInterval(timeoutChecker);
-                // Ensure typing indicator is turned off when streaming ends
-                setIsAiTyping(false);
-                
-                // If we never got any content, at least show an error message
-                if (!hasAddedAiMessage) {
-                    const errorMessage: Message = {
-                        id: aiMessageId,
-                        content: "Sorry, I couldn't generate a response. Please try again.",
-                        sender: "ai",
-                    };
-                    setMessages((prev) => [...prev, errorMessage]);
-                }
+                if (done) break;
             }
-        } catch (error) {
-            console.error("Error fetching AI response:", error);
-
-            // Add an error message if we haven't added the AI message yet
-            const errorMessage: Message = {
-                id: aiMessageId,
-                content: "Error: Unable to fetch response from the server.",
-                sender: "ai",
-            };
-            setMessages((prev) => 
-                hasAddedAiMessage 
-                    ? prev.map((msg) => 
-                        msg.id === aiMessageId 
-                            ? { ...msg, content: errorMessage.content } 
-                            : msg
-                      )
-                    : [...prev, errorMessage]
-            );
+            if (!content.trim()) throw new Error("Empty reply");
+        } catch {
+            reply("I couldn’t finish that answer. Please try again.");
+            setInput(current => current || question);
+        } finally {
+            window.clearTimeout(timer);
+            request.current = null;
+            setBusy(false);
+            setIsAiTyping(false);
         }
     };
 
@@ -379,7 +295,7 @@ const Chat = () => {
                                         <div
                                             className="text-xs sm:text-sm markdown-content"
                                             dangerouslySetInnerHTML={{
-                                                __html: String(
+                                                __html: DOMPurify.sanitize(String(
                                                     marked.parse(
                                                         message.content
                                                     )
@@ -443,7 +359,7 @@ const Chat = () => {
                                                     .replace(
                                                         /<\/p>/g,
                                                         `</p>`
-                                                    )
+                                                    ), { USE_PROFILES: { html: true }, FORBID_TAGS: ["img", "form", "style", "input", "video", "audio"] })
                                             }}
                                         />
                                     ) : (
@@ -490,6 +406,7 @@ const Chat = () => {
                                 onChange={(e) => setInput(e.target.value)}
                                 onKeyDown={handleKeyDown}
                                 placeholder="Ask me anything..."
+                                maxLength={2000}
                                 className="flex-1 border-none bg-transparent text-gray-800 placeholder-gray-500 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm sm:text-base resize-none min-h-[40px] max-h-[120px] py-2"
                                 style={{ 
                                     overflow: 'auto',
@@ -498,6 +415,8 @@ const Chat = () => {
                             />
                             <Button
                                 type="submit"
+                                aria-label="Send question"
+                                disabled={busy || !input.trim()}
                                 size="icon"
                                 className="bg-[#ec8e13] hover:bg-[#99784D] rounded-full h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center flex-shrink-0"
                             >

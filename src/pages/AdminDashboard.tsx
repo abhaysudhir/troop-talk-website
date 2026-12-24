@@ -14,7 +14,8 @@ type Member = {
 };
 
 const AdminDashboard: React.FC = () => {
-    const { organization } = useOrganization();
+    const { organization, membership, isLoaded } = useOrganization();
+    const admin = membership?.role === "org:admin";
     const [members, setMembers] = useState<Member[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -28,35 +29,34 @@ const AdminDashboard: React.FC = () => {
             }
 
             try {
-                const memberships = await organization.getMemberships();
-                console.log("Organization Members:", memberships);
-                
+                const result = await organization.getMemberships();
+                const memberships = Array.isArray(result) ? result : result.data;
                 // Filter for members with role org:guest
                 const guestMembers = memberships.filter(
                     (member) => member.role === "org:guest"
                 ) as Member[];
                 setMembers(guestMembers);
-            } catch (error) {
-                console.error("Error:", error);
+            } catch {
                 setError("Failed to fetch pending requests");
             } finally {
                 setLoading(false);
             }
         };
 
-        // Only fetch once when component mounts
-        if (organization) {
-            fetchMembers();
-        }
-    }, []); // Empty dependency array means it only runs once on mount
+        if (admin && organization) fetchMembers();
+    }, [admin, organization]);
+
+    if (!isLoaded) return <p>Checking membership…</p>;
+    if (!admin) return <p>This page is for troop administrators. <a href="/chat">Return to chat</a></p>;
 
     const handleRequest = async (memberId: string, approved: boolean) => {
         if (!organization) return;
 
         try {
             // Get all memberships and find the specific one
-            const memberships = await organization.getMemberships();
-            const membership = memberships.find((m) => m.id === memberId);
+            const result = await organization.getMemberships();
+            const memberships = Array.isArray(result) ? result : result.data;
+            const membership = memberships.find((m) => m.id === memberId && m.role === "org:guest");
 
             if (!membership?.publicUserData?.userId) {
                 console.error("Could not find membership or user ID");
@@ -73,8 +73,7 @@ const AdminDashboard: React.FC = () => {
 
             // Remove the member from the list
             setMembers(members.filter((member) => member.id !== memberId));
-        } catch (error) {
-            console.error("Error handling request:", error);
+        } catch {
             setError("Failed to process request");
         }
     };
